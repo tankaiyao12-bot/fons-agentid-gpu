@@ -325,8 +325,13 @@ sell  --amount <人类单位>                        不是最小单位
   怎么回事: "AgentID 签【一次】EIP-712 授权一把本地生成的 API 钱包，之后全是它在下单。
             拿着这把钥匙就能查该用户的全部 Aster 数据（余额/持仓/成交/订单）。"
   限制:     "**钥匙在谁手上谁才查得到**。agent 跑在用户那边 → 我们查不到。"
-  权限:     "注册时限死 canPerpTrade=true / canSpotTrade=false / **canWithdraw=false**
-            —— 钥匙泄露也提不走钱，最多被乱交易。"
+  权限:     "canPerpTrade=true / **canSpotTrade=true**（2026-11-26 开的）/ **canWithdraw=false**
+            —— 合约和现货都能下单；泄露的上限是**被乱交易**，提不走钱。"
+  提不走钱靠什么: "**不是靠 canWithdraw 关着**。提现请求要带两个签名：asterKey 的
+            signer 签名 **加上 AgentID 的 userSignature（走币安 MPC）**，
+            而 receiver 只能是注册地址（三组对照实测）。
+            所以就算 canWithdraw 开着，这把钥匙单独也提不动。
+            那 canWithdraw 为什么还关着 —— 见下面提现那节。"
 靠builder:
   怎么回事: "我们注册成 Aster Code builder，Aster 直接把绑定用户的数据交给我们。
             **一把我们自己的钥匙查全部用户**，不需要任何用户的私钥。"
@@ -441,6 +446,50 @@ asterkey:
 实测一轮：入金 10（费 0.1）→ 开 10x BTC 多单 → 平仓 → 提 9.0（费 0.11）
 → AgentID 收到 8.89 → sweep 回合约账户。**残留授权自动归零，不用单独撤。**
 
+### ❗ 代理环境:两条路要分别接，接一条等于没接
+
+```yaml
+ethers:      "chain.mjs 给 FetchRequest 注册 HttpsProxyAgent"
+全局 fetch:   "Aster / ipify 这些走 node 自带的 undici —— **上面那条管不到它**
+             只接 ethers 的话，所有 aster-* 命令一律 `fetch failed`，
+             而日志还照常打印「走代理」，看着像接上了（2026-11-26 踩过）"
+baw:         "**baw 命令行不读 HTTPS_PROXY**，直接报
+             `[50001004] Host not found (www.binance.com)` —— 错误里看不出是代理。
+             随包的 scripts/baw-proxy.cjs 通过 NODE_OPTIONS=--require 预加载解决，
+             baw() 检测到代理环境变量就自动接上，不用配"
+```
+
+### ❗ 现货和合约是**两本独立的账**（2026-11-26 真钱实测）
+
+存款桥入的钱落在**合约**那本账上。要在现货下单，得先划过去。
+
+```yaml
+两个主机:   "合约 https://fapi.asterdex.com　·　现货 https://sapi.asterdex.com
+           **签名方式完全一样**（同一个 AsterSignTransaction domain、同一把 agent 钥匙），
+           只有 host 不同 —— 所以 asterGet/asterCall 带 host 参数就够了"
+划转:      "POST /api/v3/asset/wallet/transfer（现货主机）
+           kindType: FUTURE_SPOT（合约→现货）/ SPOT_FUTURE（现货→合约）
+           命令：aster-transfer --to spot|perp --amount N"
+谁能划:    "**canPerpTrade 或 canSpotTrade 其中之一即可**，不要提现权
+           —— 所以划转全自动，不用打扰用户的 MPC 钱包"
+谁能下单:  "下现货单才查 canSpotTrade。挡下来报 **-2015 Invalid API-key, IP, or
+           permissions**，错误里**不会告诉你是哪个权限** —— 先跑 aster-status"
+钱卡不住:  "现货那本账的 withdrawAvailable 照常；而且现货提现时
+           『期货余额不足会从 spot 划转到期货账户』—— 官方文档明写"
+```
+
+实测那一轮（0.1 USDT 来回，分文不差）：
+
+```
+合约 0.61013946 ──FUTURE_SPOT──→ 合约 0.51013946 ＋ 现货 0.10000000
+                                        ↓ 试挂现货单 → -2015（当时现货权限没开）
+合约 0.61013946 ←──SPOT_FUTURE── 现货 0
+tranId 77808485（去）/ 77808517（回），都是 SUCCESS
+```
+
+❗ **`aster-status` 要把两本账都显示出来** —— 只显示合约那本的话，钱一划过去
+就从看板上消失了，看着像丢了。
+
 ### ❗ 提现要临时开权限，用完必须关回
 
 ```
@@ -449,8 +498,23 @@ Ip not in whitelist   ← 第一次提会撞这个
       （Aster 网页上就写着「提币（需要 IP 限制）」）
 ```
 
-我们注册 agent 时默认 `canWithdraw=false`、白名单空 —— **这是对的，不该常开**。
+我们注册 agent 时默认 `canWithdraw=false`、白名单空。
 `aster-withdraw` 命令的做法：开 → 提 → `finally` 里关回去，不管成不成。
+
+**为什么不能常开 —— 不是安全理由，是 IP 这条硬约束：**
+
+```
+常开 canWithdraw  ⇒  必须常驻一个 IP 白名单
+agent 跑在用户自己机器上  ⇒  家里宽带会变、笔记本换个地方就变
+                            常开 = 常错
+```
+
+❗ 别把关着当成防盗的那一道。**防盗是 userSignature + receiver 钉死**那两条
+（见上面「提不走钱靠什么」）。关着真正买到的只有两样：IP 白名单保持空，
+以及口径干净 —— 这把钥匙的常态是「从来没有提现权」，每次提现都留下 开→提→关 三条记录。
+
+代价也要知道：**每次提现要 AgentID 签 3 次**（开闸 / 提现 / 关闸），
+而且要 Agentic Wallet 在线。会话 48 小时无操作就掉线，掉了整件事就卡住。
 
 ### ❗ receiver 必须是注册地址 —— 2026-11-25 三组对照实测
 

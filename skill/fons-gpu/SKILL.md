@@ -300,8 +300,14 @@ via_the_API_key:
                every order after that is signed by the API wallet. Holding that key is enough
                to query all of the user's Aster data (balances / positions / fills / orders)."
   the_limit:  "**Only whoever holds the key can query.** Agent runs on the user's machine → we cannot."
-  permissions: "Registered with canPerpTrade=true / canSpotTrade=false / **canWithdraw=false**
-               — a leaked key cannot move money out, only trade badly."
+  permissions: "canPerpTrade=true / **canSpotTrade=true** (opened 2026-11-26) / **canWithdraw=false**
+               — both futures and spot can be traded; the ceiling on a leak is **bad trading**,
+               not money leaving."
+  why_money_cannot_leave: "**Not because canWithdraw is off.** A withdrawal request carries TWO
+               signatures: the asterKey's signer signature **plus the AgentID's userSignature
+               (via Binance MPC)**, and receiver can only be the registered address (proven with
+               three controls). So even with canWithdraw on, this key alone cannot withdraw.
+               Why it is still off: see the withdrawal section below."
 via_builder:
   what_it_is: "We register as an Aster Code builder and Aster hands us the data for the users
                bound to us. **One key of ours queries every user**, no user private key needed."
@@ -421,6 +427,52 @@ One measured round: deposit 10 (fee 0.1) -> 10x BTC long -> close -> withdraw 9.
 -> 8.89 lands in the AgentID wallet -> swept back. **The leftover allowance drops to zero on its
 own; no separate revoke is needed.**
 
+### Behind a proxy: two paths must BOTH be wired, one alone does nothing
+
+```yaml
+ethers:       "chain.mjs registers an HttpsProxyAgent on FetchRequest"
+global_fetch: "Aster, ipify and friends use node's built-in undici - **the line above does
+              not cover it**. Wire only ethers and every aster-* command fails with
+              `fetch failed` while the log still prints 'proxy in use' (hit 2026-11-26)"
+baw:          "**The baw CLI does not read HTTPS_PROXY** and reports
+              `[50001004] Host not found (www.binance.com)` - nothing about proxies.
+              The shipped scripts/baw-proxy.cjs is preloaded via NODE_OPTIONS=--require,
+              and baw() attaches it automatically when a proxy env var is set"
+```
+
+### Spot and futures are TWO SEPARATE LEDGERS (real money, 2026-11-26)
+
+Money from the deposit bridge lands in the **futures** ledger. To trade spot you must move it first.
+
+```yaml
+two_hosts:    "futures https://fapi.asterdex.com  ·  spot https://sapi.asterdex.com
+              **The signing scheme is identical** (same AsterSignTransaction domain, same agent
+              key) - only the host differs, so one host parameter on asterGet/asterCall is enough"
+transfer:     "POST /api/v3/asset/wallet/transfer (spot host)
+              kindType: FUTURE_SPOT (futures to spot) / SPOT_FUTURE (spot to futures)
+              command: aster-transfer --to spot|perp --amount N"
+who_can_move: "**canPerpTrade OR canSpotTrade, either one** - no withdraw permission needed,
+              so moving funds is fully automatic and never bothers the user's MPC wallet"
+who_can_order: "Placing a SPOT order is what checks canSpotTrade. Blocked it returns
+              **-2015 Invalid API-key, IP, or permissions** - the error does NOT say which
+              permission is missing, so run aster-status first"
+not_stuck:    "The spot ledger reports its own withdrawAvailable, and a spot withdrawal
+              'transfers from the spot account to the futures account if the futures balance
+              is insufficient' - stated in the official docs"
+```
+
+The measured round trip (0.1 USDT out and back, not a cent lost):
+
+```
+futures 0.61013946 --FUTURE_SPOT--> futures 0.51013946 + spot 0.10000000
+                                          | spot order attempt -> -2015 (spot was off then)
+futures 0.61013946 <--SPOT_FUTURE-- spot 0
+tranId 77808485 (out) / 77808517 (back), both SUCCESS
+```
+
+Note: **`aster-status` must show both ledgers.** Showing only futures makes money look lost
+the moment it is moved across.
+
 ### Withdrawal needs a permission opened temporarily, and closed again
 
 ```
@@ -431,6 +483,22 @@ Withdrawal needs canWithdraw=true **and** an IP whitelist
 
 We register agents with `canWithdraw=false` and no whitelist — **that is right; it should not
 stay open**. What `aster-withdraw` does: open, withdraw, close again in a `finally`, pass or fail.
+
+**Why it cannot simply be left on — not a security argument, an IP constraint:**
+
+```
+canWithdraw left on  =>  an IP whitelist must stay pinned
+the agent runs on the user's own machine  =>  home broadband changes, a laptop moves
+                                              left on = permanently wrong
+```
+
+Do not mistake this flag for the anti-theft lock. **The anti-theft locks are the userSignature
+and the pinned receiver** (see `why_money_cannot_leave` above). Keeping it off buys exactly two
+things: the IP whitelist stays empty, and the standing claim stays clean — this key has never
+held withdrawal rights, and every withdrawal leaves an open/withdraw/close trail.
+
+Know the cost too: **every withdrawal needs three AgentID signatures** (open, withdraw, close)
+and a live Agentic Wallet session. That session drops after 48 hours idle, and then it all stalls.
 
 ### The builder pipeline is live (measured 2026-11-24, not reasoned)
 
