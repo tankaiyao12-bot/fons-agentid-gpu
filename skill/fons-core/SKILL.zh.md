@@ -43,6 +43,7 @@ contracts:
   factory:        "0xe6906978d1E097d14Bd328E7C9C314d88624a017"
   implementation: "0x594dd6d1C8b477848cD379FeD6559ddEbA6a39B6"
   bundler:        "https://bundler.tradefons.xyz"
+  mcp:            "https://mcp.tradefons.xyz"
 assets:
   USDT:           "0x55d398326f99059fF775485246999027B3197955"
 ```
@@ -516,6 +517,38 @@ release 提前调了   ← 只有这一条
 
 `approve` 默认只授「能拉的」那部分。授权比它大时 `sweep` 会拒绝，
 并把该跑的 `approve --amount` 写出来。确实要全拉走带 `--force`。
+
+## 两条路：厚版和瘦版
+
+两条都能用，**选一条走到底**，别混着来。
+
+```
+厚版   node scripts/gpu.mjs <命令>     读·拼·签·发 全在本机，不依赖任何服务
+瘦版   agent 调 MCP 拿「要签什么」
+       node scripts/thin.mjs sign-send --file plan.json
+```
+
+### 什么时候用哪条
+
+```
+离线 / 不想依赖我们的服务     厚版
+想让 agent 少踩坑           瘦版 —— 坑在服务器上，改一次所有人立刻都对了
+MCP 挂了                   退回厚版，它不依赖 MCP
+```
+
+### ❗ 瘦版不信服务器的任何一个字段
+
+`thin.mjs` 签之前全部自己重算一遍：
+
+```
+sender       必须是本机状态里那个账户
+userOpHash   从 op 自己重算 → 对不上就拒签
+callData     给了 --expect 就从你自己的输入重编 → 一字节不差才签
+```
+
+**改一个字节哈希就对不上。** 所以服务器就算作恶，也只能让你签一笔「合法但不划算」的交易 —— 而那一层还有合约兜着（越不过票面、越不过票上钉死的 market）。
+
+这段核对代码**公开不心疼**：它只是按标准算一遍、对不上就停，里面没有任何踩坑经验。
 
 ## 只有主人能做的事 —— 在网页上
 

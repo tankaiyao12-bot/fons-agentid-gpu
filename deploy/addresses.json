@@ -25,6 +25,10 @@
     "bundler": {
       "url": "https://bundler.tradefons.xyz",
       "note": "tw3 的 /opt/fons-bundler，pm2 名 fons-bundler。经 cloudflared 隧道 tw3-pitch 出去 —— 4337 本身被 ufw 挡着，裸 IP 连不上。后台读接口 4338 只听 127.0.0.1，要看走 ssh 隧道。发送钥匙在那台机器上生成，不出那台机器。"
+    },
+    "mcp": {
+      "url": "https://mcp.tradefons.xyz",
+      "note": "tw3 的 /opt/fons-mcp，pm2 名 fons-mcp。和 bundler 同一条 cloudflared 隧道。❗ 它不需要任何钥匙 —— 不签名、不发交易、不存用户状态，账户地址和在飞清单由客户端每次带过来，算完就忘。4339 本身被 ufw 挡着，裸 IP 连不上。"
     }
   },
   "assets": {

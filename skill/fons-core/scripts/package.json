@@ -1,0 +1,12 @@
+{
+  "name": "fons-core-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "fons-core skill 的脚本。core/ 是从 scheduler/ 生成的,不要手改。",
+  "dependencies": {
+    "ethers": "6.13.4",
+    "https-proxy-agent": "^7.0.6",
+    "undici": "^6.21.1"
+  }
+}

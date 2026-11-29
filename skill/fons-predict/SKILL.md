@@ -39,6 +39,7 @@ contracts:
   factory:        "0xe6906978d1E097d14Bd328E7C9C314d88624a017"
   implementation: "0x594dd6d1C8b477848cD379FeD6559ddEbA6a39B6"
   bundler:        "https://bundler.tradefons.xyz"
+  mcp:            "https://mcp.tradefons.xyz"
 assets:
   USDT:           "0x55d398326f99059fF775485246999027B3197955"
 ```

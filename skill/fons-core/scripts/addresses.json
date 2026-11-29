@@ -1,0 +1,57 @@
+{
+  "_comment": "链上常量的唯一来源。build_skills.py 把它注进两份地图的 <!-- fons:addr --> 之间。部署 = 改这个文件 + 重跑 build,不碰 skill 正文。",
+  "chain": {
+    "name": "BNB Chain",
+    "chainId": 56,
+    "explorer": "https://bscscan.com",
+    "rpc": "https://bsc-rpc.publicnode.com"
+  },
+  "contracts": {
+    "entryPoint": {
+      "address": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+      "note": "ERC-4337 v0.7 官方 EntryPoint。2026-11-22 链上核过:主网(56)与测试网(97)字节码完全一致(32072 字符,确定性部署);getUserOpHash 的结果和 userop.mjs 本地算的一字不差。"
+    },
+    "factory": {
+      "address": "0xe6906978d1E097d14Bd328E7C9C314d88624a017",
+      "note": "AgentAccountFactory（第八版，2026-11-25，tx 0xf92006e0…161c 之后重部）。v8 相对 v7 只有一件事：账户里加了 parked / parkedAsset 两本账，按票记「钱还停在 AgentID 上、还欠多少没结」，链下那道把 ③⑤ 轮次串起来的闸因此正式下线 —— 多轮可以并行排队。新增五个选择器：parked / parkedAsset / sweepable / release / releaseAndSweep。**不含任何收费机制以外的新权力**，费率三字段仍是 immutable、无 setter。前七版全部作废：v1 0x8aFaF9… sweep 走不了车道；v2 0x5eD8b4… 缺 cancelBatch；v3 0xcebCef… 缺 sellInto 和 withdrawNative；v4 0x91b867… 缺出口检查；v5 0x10B6A7…、v6、v7 0xec02dE… 逐版补费率口径。部署块 135673406 —— 网页索引事件从这里起扫。⚠️ 公共节点 getLogs 上限 50000 块且不支持归档，分片用 9000、并行 6 路。",
+      "block": 135673406,
+      "verified": "2026-11-26 BscScan 已验证（Etherscan API V2，v0.8.26+commit.8a97fa7a，优化 400 轮，via_ir）。回读核过：ContractName=AgentAccountFactory，源码 39623 字符。"
+    },
+    "implementation": {
+      "address": "0x594dd6d1C8b477848cD379FeD6559ddEbA6a39B6",
+      "note": "AgentAccount 实现（第八版）。EIP-1167 代理焊死这个地址，**不可升级**。v8 相对 v7：_payout 收款方是 agentIdEoa 时记 parked[noteId] / parkedAsset[asset]，sweepable() 把这部分留在 AgentID 上不扫走，releaseAndSweep() 一笔同时解账并回扫。**sweep 全程不碰 netOut** —— 从 AgentID 回来的钱不冲减任何一张票的已用额度。费率仍是买卖两腿各 25 bps、取用 100 bps，三个字段 immutable，构造函数硬顶 2%，无 setter。",
+      "verified": "2026-11-26 BscScan 已验证（Etherscan API V2，v0.8.26+commit.8a97fa7a，优化 400 轮，via_ir）。回读核过：ContractName=AgentAccount，源码 33469 字符。"
+    },
+    "bundler": {
+      "url": "https://bundler.tradefons.xyz",
+      "note": "tw3 的 /opt/fons-bundler，pm2 名 fons-bundler。经 cloudflared 隧道 tw3-pitch 出去 —— 4337 本身被 ufw 挡着，裸 IP 连不上。后台读接口 4338 只听 127.0.0.1，要看走 ssh 隧道。发送钥匙在那台机器上生成，不出那台机器。"
+    },
+    "mcp": {
+      "url": "https://mcp.tradefons.xyz",
+      "note": "tw3 的 /opt/fons-mcp，pm2 名 fons-mcp。和 bundler 同一条 cloudflared 隧道。❗ 它不需要任何钥匙 —— 不签名、不发交易、不存用户状态，账户地址和在飞清单由客户端每次带过来，算完就忘。4339 本身被 ufw 挡着，裸 IP 连不上。"
+    }
+  },
+  "assets": {
+    "USDT": {
+      "address": "0x55d398326f99059fF775485246999027B3197955",
+      "note": "BSC USDT。2026-11-22 链上核过:name=Tether USD · symbol=USDT · decimals=18;DOMAIN_SEPARATOR() revert —— 确认没有 EIP-2612 permit,approve 省不掉。脚本仍然现读 decimals,不写死。"
+    }
+  },
+  "deployer": {
+    "address": "0x1c2d3De9d260e6CB78A89085CAb0D90e87F87bC4",
+    "note": "本项目专用部署钥匙，和 A 线费钱包分开。只付 gas，对已部署合约无任何权力。私钥在 ~/.fons/gpu/deploy.key（0600），不进仓库。"
+  },
+  "fees": {
+    "feeTo": "0x978cC152DfeC8064eC7d5097F138679a46bfBde8",
+    "tradeFeeBps": 25,
+    "drawFeeBps": 100,
+    "note": "交易票（requireReturn=true，① Pancake）**买卖各收 0.25%，来回 0.5%**；入金/取用（requireReturn=false 和所有 payout）收 1%。基数是实际净流出，不是票面——没花的钱不收费。**费算进票面**：一张 100 的票，真正能送到市场的是 ~99.01（100/1.01），换来的是『≤票面的钱会离开账户』字面成立。skill 会自动留头寸。三个字段都是 immutable，构造函数硬顶 2%，要改只能部署新工厂。"
+  },
+  "aster": {
+    "builder": "0xd31A32A7A72B88D922369b2E5c7BC021A826962a",
+    "builderName": "fons",
+    "maxFeeRate": "0.001",
+    "depositBridge": "0x128463A60784c4D3f46c23Af3f65Ed859Ba87974",
+    "note": "builder 是**数据管道**不是收费功能：A 形态下平台不持有任何用户钥匙，官网能显示你的 Aster 持仓/成交全靠 Aster 按这个授权把数据交过来。maxFeeRate 是上限（Aster 硬顶 0.001），实际收多少看下单时的 feeRate。depositBridge 已对过官方 Smart Contracts 页。"
+  }
+}

@@ -44,6 +44,7 @@ contracts:
   factory:        "0xe6906978d1E097d14Bd328E7C9C314d88624a017"
   implementation: "0x594dd6d1C8b477848cD379FeD6559ddEbA6a39B6"
   bundler:        "https://bundler.tradefons.xyz"
+  mcp:            "https://mcp.tradefons.xyz"
 assets:
   USDT:           "0x55d398326f99059fF775485246999027B3197955"
 ```
@@ -517,6 +518,42 @@ machine where it could be lost. Booking it in the contract removes all three.
 
 `approve` grants only `free` by default. When the allowance exceeds it, `sweep` refuses and
 prints the `approve --amount` to run. Pass `--force` to take everything anyway.
+
+## Two paths: thick and thin
+
+Both work. **Pick one and stay on it** — do not mix them.
+
+```
+thick  node scripts/gpu.mjs <command>   read / build / sign / send, all local, no service needed
+thin   the agent calls MCP for "what to sign"
+       node scripts/thin.mjs sign-send --file plan.json
+```
+
+### Which one
+
+```
+offline, or you do not want to depend on our service   thick
+you want the agent to hit fewer traps                  thin — the traps live on the server,
+                                                       fixed once and everyone is correct at once
+MCP is down                                            fall back to thick; it does not need MCP
+```
+
+### ❗ The thin one trusts no field the server sends
+
+`thin.mjs` recomputes everything before it signs:
+
+```
+sender       must be the account in local state
+userOpHash   recomputed from the op itself -> mismatch means refuse to sign
+callData     with --expect, re-encoded from YOUR OWN inputs -> must match byte for byte
+```
+
+**Change one byte and the hash no longer matches.** So even a malicious server can
+only get you to sign something legal-but-bad — and the contract still bounds that
+(cannot exceed the note, cannot reach a market other than the one pinned on it).
+
+This checking code costs nothing to publish: it only recomputes a standard and stops
+on a mismatch. None of the hard-won traps live in it.
 
 ## What only the owner can do — on the web page
 
