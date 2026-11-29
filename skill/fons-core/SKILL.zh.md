@@ -528,6 +528,22 @@ release 提前调了   ← 只有这一条
        node scripts/thin.mjs sign-send --file plan.json
 ```
 
+### 瘦版第一步：把 MCP 加给你的 agent
+
+地址 `https://mcp.tradefons.xyz`（streamable HTTP，无状态，不要 key）。按你用的 agent：
+
+```
+Claude Code   claude mcp add --transport http fons https://mcp.tradefons.xyz
+Cursor        .cursor/mcp.json  →  {"mcpServers":{"fons":{"url":"https://mcp.tradefons.xyz"}}}
+Codex         ~/.codex/config.toml  →  [mcp_servers.fons]  url = "https://mcp.tradefons.xyz"
+```
+
+加完 agent 就能看到 9 个 tool：`account_status` `market_classify` `spend_build` `lane_next`
+`userop_build` `sell_build` `identity_build` `sweep_check` `aster_build`。
+
+❗ 这个服务**不存你的任何状态** —— 账户地址、在飞清单都由 agent 每次带过去。
+所以它挂了你不会丢东西，只是瘦版这条路停工；退回厚版照跑。
+
 ### 什么时候用哪条
 
 ```

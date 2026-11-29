@@ -529,6 +529,22 @@ thin   the agent calls MCP for "what to sign"
        node scripts/thin.mjs sign-send --file plan.json
 ```
 
+### Thin path, step one: add the MCP to your agent
+
+Address `https://mcp.tradefons.xyz` (streamable HTTP, stateless, no key). Per agent:
+
+```
+Claude Code   claude mcp add --transport http fons https://mcp.tradefons.xyz
+Cursor        .cursor/mcp.json  ->  {"mcpServers":{"fons":{"url":"https://mcp.tradefons.xyz"}}}
+Codex         ~/.codex/config.toml  ->  [mcp_servers.fons]  url = "https://mcp.tradefons.xyz"
+```
+
+Once added the agent sees 9 tools: `account_status` `market_classify` `spend_build` `lane_next`
+`userop_build` `sell_build` `identity_build` `sweep_check` `aster_build`.
+
+❗ The service keeps **none of your state** — account address and in-flight list travel with
+each call. If it is down you lose nothing; the thin path stops, the thick path still runs.
+
 ### Which one
 
 ```
