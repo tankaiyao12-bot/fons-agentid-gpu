@@ -38,7 +38,7 @@ contracts:
   entryPoint:     "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
   factory:        "0xe6906978d1E097d14Bd328E7C9C314d88624a017"
   implementation: "0x594dd6d1C8b477848cD379FeD6559ddEbA6a39B6"
-  bundler:        "http://127.0.0.1:4337"
+  bundler:        "https://bundler.tradefons.xyz"
 assets:
   USDT:           "0x55d398326f99059fF775485246999027B3197955"
 ```
@@ -118,6 +118,43 @@ agentIdEoa:
 - **Category ⑤ is never shown as parallel.** Its real parallelism is 1 and it waits on the owner. Write 「排队中 · 等你在 agent 对话框确认」 as the status — never 「并行」, never a progress bar that implies it is moving on its own.
 <!-- fons:common:end -->
 
+
+## ① Pancake — the note heals itself (real money on mainnet, 2026-11-25)
+
+**The big difference between ① and ②⑤: spend a note, sell back, and the headroom
+comes back on its own — no need to issue a new one.**
+
+```
+before buy   netOut 0           note headroom 1.0
+buy          spend -> swapExactTokensForTokens(0.5 USDT -> WBNB)
+after buy    netOut 0.50125     headroom 0.49875     <- 0.5 principal + 0.00125 fee (25 bps)
+sell back    sellInto(same note, WBNB, all of it)
+after sell   netOut 0.004356    headroom **0.99564**  <- **it came back**
+```
+
+The 0.004356 left over is the slippage on both legs — 0.50125 went out, 0.496894 came back.
+
+**Why only ① works this way:**
+
+```
+_spend heals a note when, in the same transaction, the note.asset balance goes UP, not down
+① Pancake   the token stays in the account -> sellInto sells it back to note.asset -> **heals**
+② Aster     the money sits in Aster's off-chain ledger; nothing is left in the account
+            -> nothing to sell -> does not heal
+⑤ mint      the token is on the AgentID, and the note's market is a wallet, not a market
+            -> you cannot swap there. Sweep it back to the account first, then sell it
+            with a Pancake note (that is what the standing 1-wei sell note is for).
+```
+
+❗ This decides **how big a note should be**: a ① note can be issued once and used for a
+long time; ②⑤ notes should be issued per round and kept small.
+
+### Command arguments (easy to get wrong)
+
+```
+spend --out <token you are buying>  --min <minimum, in base units>   required on a requireReturn note
+sell  --amount <human units>                                         NOT base units
+```
 
 ### ① Pancake fees proven with real money: 0.25% a leg, 0.5% a round trip
 

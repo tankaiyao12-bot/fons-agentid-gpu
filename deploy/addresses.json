@@ -23,8 +23,8 @@
       "verified": "2026-11-26 BscScan 已验证（Etherscan API V2，v0.8.26+commit.8a97fa7a，优化 400 轮，via_ir）。回读核过：ContractName=AgentAccount，源码 33469 字符。"
     },
     "bundler": {
-      "url": "http://127.0.0.1:4337",
-      "note": "本机测试。上 tw3 之后改成正式地址，发送钥匙在那台机器上重新生成。"
+      "url": "https://bundler.tradefons.xyz",
+      "note": "tw3 的 /opt/fons-bundler，pm2 名 fons-bundler。经 cloudflared 隧道 tw3-pitch 出去 —— 4337 本身被 ufw 挡着，裸 IP 连不上。后台读接口 4338 只听 127.0.0.1，要看走 ssh 隧道。发送钥匙在那台机器上生成，不出那台机器。"
     }
   },
   "assets": {
