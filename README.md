@@ -62,6 +62,16 @@ deploy/      上线地址
 **想实际跑起来:** 照 `SKILL.md` 自己实现一套,或者联系我们。
 只想体验产品的话,直接用我们的官网。
 
+### 装上看看（能装、能读,跑不了）
+
+```bash
+npx skills add tankaiyao12-bot/fons-agentid-gpu
+```
+
+六个 skill 一次装完:`fons-core` 一个地基 + 五类市场。
+只要某一个市场的话加 `--skill`,但 `fons-core` 得单独装一次 —— 工具不会替你补依赖。
+细节见 [`skill/README.md`](skill/README.md)。
+
 ## 调度器：两张表必须分开
 
 这是整套东西唯一真正承重的工程决定。
