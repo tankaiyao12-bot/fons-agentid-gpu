@@ -42,6 +42,9 @@ export function config() {
     factory: E.FONS_GPU_FACTORY || a.contracts.factory.address,
     implementation: E.FONS_GPU_IMPL || a.contracts.implementation.address,
     usdt: a.assets.USDT.address,
+    // 常驻卖出票的 market 默认指它；地址 2026-11-30 链上核过（WETH() = 已信任的 WBNB）
+    pancakeRouter: a.markets?.pancakeRouter?.address,
+    standingSell: a.standingSell,
     // 车道数是**天花板，不是工作量**：一条车道只在第一次被用到时才写
     // nonceSequenceNumber[sender][key]（冷 SSTORE 约 2 万 gas），没点亮的零成本。
     // 而 acquire() 永远拿编号最小的空闲车道，所以实际点亮几条 = 历史并发峰值。

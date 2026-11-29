@@ -53,5 +53,20 @@
     "maxFeeRate": "0.001",
     "depositBridge": "0x128463A60784c4D3f46c23Af3f65Ed859Ba87974",
     "note": "builder 是**数据管道**不是收费功能：A 形态下平台不持有任何用户钥匙，官网能显示你的 Aster 持仓/成交全靠 Aster 按这个授权把数据交过来。maxFeeRate 是上限（Aster 硬顶 0.001），实际收多少看下单时的 feeRate。depositBridge 已对过官方 Smart Contracts 页。"
+  },
+  "markets": {
+    "pancakeRouter": {
+      "address": "0x10ED43C718714eb63d5aA57B78B54704E256024E",
+      "note": "PancakeSwap V2 Router。2026-11-30 链上核过：有代码；WETH() 返回 0xbb4C…095c，和本文件 assets 里已信任的 WBNB 一致 —— 这是交叉验证，不是从记忆里抄的。常驻卖出票的 market 默认指它。"
+    }
+  },
+  "standingSell": {
+    "salt": "0xa47842b03ba5cca66fbbde23dda8f55a2d8591e5aaa651892710fb2193fbe952",
+    "saltOf": "keccak256(\"fons:standing-sell:v1\")",
+    "days": 90,
+    "expiry": "UTC 当天 00:00 + days*86400（对齐到天，agent 才算得出来）",
+    "amount": "1 wei",
+    "requireReturn": true,
+    "note": "常驻卖出票的约定。固定 salt + 对齐到天的 expiry，所以 noteId 可以**算**出来：枚举最近 90 天每天 00:00 的 expiry，各算一个 id，批量 notes(id) 查哪张活着 —— 不用扫日志。网页开票时按这个约定开，skill / MCP 按这个约定找。noteId 里还含 epoch，急停换轮后要重开一张（网页会自动补）。"
   }
 }

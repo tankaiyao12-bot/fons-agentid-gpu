@@ -545,6 +545,21 @@ Once added the agent sees 9 tools: `account_status` `market_classify` `spend_bui
 ❗ The service keeps **none of your state** — account address and in-flight list travel with
 each call. If it is down you lose nothing; the thin path stops, the thick path still runs.
 
+### The standing sell note needs nobody to hand you its id — compute it
+
+Selling what ⑤ brings back needs a 1-wei standing sell note. It is issued by convention
+(fixed salt, expiry aligned to the UTC day + 90), so **its id can be computed** — no log
+scanning, no owner telling you:
+
+```
+thick  `sell` with no note computes it, confirms on chain, and remembers it in local state
+thin   call MCP `sell_note_find` first, keep the id, pass it as `note` to `sell_build`
+```
+
+If there is none, the owner's next issue picks it up automatically — the web page appends
+it to that batch; no separate action. Convention: `standingSell` in `deploy/addresses.json`;
+encoding: `scripts/notes.mjs` (checked against the contract's `noteIdOf`).
+
 ### Which one
 
 ```

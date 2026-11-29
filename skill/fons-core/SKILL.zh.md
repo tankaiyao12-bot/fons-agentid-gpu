@@ -544,6 +544,19 @@ Codex         ~/.codex/config.toml  →  [mcp_servers.fons]  url = "https://mcp.
 ❗ 这个服务**不存你的任何状态** —— 账户地址、在飞清单都由 agent 每次带过去。
 所以它挂了你不会丢东西，只是瘦版这条路停工；退回厚版照跑。
 
+### 常驻卖出票不用谁告诉你 id —— 自己算
+
+卖 ⑤ 回来的币要一张 1 wei 的常驻卖出票。它按约定开（固定 salt、expiry 对齐到 UTC 天 + 90），
+所以 **id 是算得出来的**，不用扫日志、不用主人告诉你：
+
+```
+厚版   sell 找不到票时会自己算、到链上核、核到就记进本机状态
+瘦版   先调 MCP 的 sell_note_find，拿到 id 自己记着，下次 sell_build 直接带上
+```
+
+没有的话让主人下次开票 —— 网页会自动把它追加进那一批，主人不用单独操作。
+约定写在 `deploy/addresses.json` 的 `standingSell`，编码在 `scripts/notes.mjs`（和合约 noteIdOf 对过）。
+
 ### 什么时候用哪条
 
 ```
