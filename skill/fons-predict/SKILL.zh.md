@@ -154,7 +154,22 @@ Predict 没有委托层，下单人必须自己签，所以合约插不进去。
 ```
 
 **形状和 ⑤ 一样**：我们 `payout` 把 USDT 打到 AgentID 钱包 → agent 用 `baw prediction`
-下单 → 赢了 `redeem` → `approve` + `sweep` 拉回。**取用档 1%，不用新逻辑。**
+下单 → 股数变回 USDT → `approve` + `sweep` 拉回。**取用档 1%，不用新逻辑。**
+
+### 股数变回 USDT 只有两条路，拉回永远在那之后
+
+股数是 ERC-1155，记在 AgentID 自己名下（不是 Predict 内部账本）。`sweep` 只拉 ERC-20，
+拉不动股数，所以股数没变成 USDT 之前，回扫扫不到它，这是对的，不是漏。
+
+```yaml
+市场还在进行:  "挂单卖掉 —— baw prediction trade quote（side=sell）→ place-order。吃订单簿上现成的买单，有深度就是秒级 FILLED。这是日常退出的主路，11-24 测试走的就是它。"
+市场已结束:    "redeem —— baw prediction trade redeem。不用对手方，但要等裁决完，只有赢的一边有钱。看 predict_view 的 pendingClaim。"
+卖之前:        "cancel 掉自己没成交的挂单。挂单占着 USDT，不 cancel 拉不全。"
+部分成交:      "股数大、簿薄时 quote 可能只吃到一部分；剩下的等，或 cancel 后降价再卖。"
+不要走:        "merge（Yes+No 合回 USDT）只在同时拿两边时有用，baw prediction 也没这个命令。别去直接调合约。"
+```
+
+市场一旦停止交易进入裁决，就卖不了了，只能等 redeem。这段时间钱卡在股数里，谁都动不了。
 
 ### 真钱跑通了（2026-11-24，全链路）
 

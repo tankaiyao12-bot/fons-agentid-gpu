@@ -155,8 +155,25 @@ settlement:  "baw prediction trade redeem — the docs say it **triggers the red
 ```
 
 **Same shape as ⑤**: `payout` sends USDT to the AgentID wallet, the agent trades with
-`baw prediction`, redeems a win, then `approve` + `sweep` pulls it back. **Draw-rate 1%,
-no new logic needed.**
+`baw prediction`, turns the shares back into USDT, then `approve` + `sweep` pulls it back.
+**Draw-rate 1%, no new logic needed.**
+
+### Shares become USDT in exactly two ways; the sweep always comes after
+
+Shares are ERC-1155 tokens held under the AgentID's own address (not a Predict-internal ledger).
+`sweep` only moves ERC-20, so it cannot touch shares: until they are USDT again the sweep sees
+nothing — that is correct, not a gap.
+
+```yaml
+market_still_open:  "sell on the book — baw prediction trade quote (side=sell) -> place-order. It takes the existing bids; with depth it is FILLED in seconds. This is the everyday exit; the 2026-11-24 run used it."
+market_ended:       "redeem — baw prediction trade redeem. No counterparty needed, but only after resolution and only the winning side pays. Watch pendingClaim in predict_view."
+before_selling:     "cancel your own unfilled orders. An open order locks USDT; without the cancel the sweep comes up short."
+partial_fill:       "a large size on a thin book may fill only partly; wait, or cancel and re-sell lower."
+do_not:             "merge (Yes+No back into USDT) only helps when you hold both sides, and baw prediction has no command for it. Do not call the contract directly."
+```
+
+Once a market stops trading and goes into resolution it can no longer be sold; only redeem
+remains. For that window the money sits in shares and nobody can move it.
 
 ### A full round with real money (2026-11-24)
 
