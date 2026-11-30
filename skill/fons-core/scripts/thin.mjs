@@ -82,7 +82,12 @@ function recheckCallData(expect) {
   if (kind === 'payout') {
     return core.encodeExecutePayout(expect.note, BigInt(expect.amount));
   }
-  throw new Error(`不认识的 kind: ${kind}（只认 execute / sellInto / payout）`);
+  if (kind === 'sweep') {
+    // 回扫。from 必须是链上账户的 agentIdEoa —— sweep_build 的 expect 里给的就是它，
+    // 这里重编一遍，服务那边换了地址会在这一步对不上。
+    return core.encodeSweep(expect.asset, expect.from);
+  }
+  throw new Error(`不认识的 kind: ${kind}（只认 execute / sellInto / payout / sweep）`);
 }
 
 const cmd = {};

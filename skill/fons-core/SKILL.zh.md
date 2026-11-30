@@ -539,7 +539,7 @@ Codex         ~/.codex/config.toml  →  [mcp_servers.fons]  url = "https://mcp.
 ```
 
 加完 agent 就能看到 9 个 tool：`account_status` `market_classify` `spend_build` `lane_next`
-`userop_build` `sell_build` `identity_build` `sweep_check` `aster_build`。
+`userop_build` `sell_build` `identity_build` `sweep_check` `sweep_build` `aster_build`。
 
 ❗ 这个服务**不存你的任何状态** —— 账户地址、在飞清单都由 agent 每次带过去。
 所以它挂了你不会丢东西，只是瘦版这条路停工；退回厚版照跑。
