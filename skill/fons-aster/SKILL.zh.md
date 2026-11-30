@@ -219,6 +219,23 @@ asterkey:
     - "不续签 = 停；而续签要 AgentID 再签一次 = 每周一次活体确认"
 ```
 
+### 第一张 ② 票之前：先跑一次 `aster-approve`（一次签名，两件事）
+
+```
+node scripts/aster.mjs aster-approve            # 默认 7 天；--days N 改；到期跑 aster-renew
+```
+
+这一条让 AgentID 签一次 EIP-712，Aster 那边记下两样：
+
+```
+approveAgent     本地那把 asterKey 可以替他交易 / 读数据（读 + 合约 + 现货，不给提现）
+approveBuilder   把他挂到我们 builder 名下 —— 官网才能显示他的合约账本，合约成交的 builder 费才会记
+```
+
+**不是开户时做的。** `init` 只生成钥匙；第一次要用 ② 时才签。没签就花 ② 的票：入金能进（那是合约转账），
+但之后 agent 下不了单、官网也看不到他 —— 所以 ② 的票开出来之前先跑这个。
+builder 地址来自 `addresses.json` 的 `aster.builder`，不用你填；跑完 `aster-status` 应能看到「builder 已绑」。
+
 ### ② Aster 全链路闭环（2026-11-24 真钱，每一跳都验过）
 
 ```

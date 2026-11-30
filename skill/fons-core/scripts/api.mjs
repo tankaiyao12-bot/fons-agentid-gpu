@@ -46,6 +46,13 @@ export function config() {
     // 常驻卖出票的 market 默认指它；地址 2026-11-30 链上核过（WETH() = 已信任的 WBNB）
     pancakeRouter: a.markets?.pancakeRouter?.address,
     standingSell: a.standingSell,
+    // ② Aster 的 builder 绑定。❗ 2026-11-30 才发现这几项以前没接出来：aster-approve 读 cfg.asterBuilder
+    //    拿到 undefined 就跳过 approveBuilder，只打一行提示 —— 用户没绑到我们名下，官网看不到他的
+    //    合约账本、builder 费也收不到。本机 state.builder 一直是 null 就是这个原因。
+    asterBuilder: E.FONS_ASTER_BUILDER || a.aster?.builder,
+    asterBuilderName: a.aster?.builderName ?? 'fons',
+    asterMaxFeeRate: a.aster?.maxFeeRate ?? '0.001',
+    asterDepositBridge: a.aster?.depositBridge,
     // 车道数是**天花板，不是工作量**：一条车道只在第一次被用到时才写
     // nonceSequenceNumber[sender][key]（冷 SSTORE 约 2 万 gas），没点亮的零成本。
     // 而 acquire() 永远拿编号最小的空闲车道，所以实际点亮几条 = 历史并发峰值。

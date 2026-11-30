@@ -232,6 +232,26 @@ asterkey:
     - "not renewing is stopping; renewing needs the AgentID to sign again = a weekly liveness check"
 ```
 
+### Before the first ② note: run `aster-approve` once (one signature, two effects)
+
+```
+node scripts/aster.mjs aster-approve            # 7 days by default; --days N; run aster-renew when it expires
+```
+
+The AgentID signs one EIP-712 and Aster records two things:
+
+```
+approveAgent     the local asterKey may trade / read for them (read + futures + spot, no withdraw)
+approveBuilder   binds them under our builder — only then can the site show their futures ledger,
+                 and only then are builder fees on futures fills booked
+```
+
+**This is not done at account creation.** `init` only generates the key; the signature happens the first
+time ② is used. Spending a ② note without it: the deposit lands (that is a contract transfer), but the
+agent cannot place orders afterwards and the site cannot see them — so run this before issuing ② notes.
+The builder address comes from `aster.builder` in `addresses.json`; nothing to fill in. `aster-status`
+should then show the builder as bound.
+
 ### ② Aster is a closed loop (2026-11-24, real money, every hop verified)
 
 ```
