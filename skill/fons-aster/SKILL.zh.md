@@ -239,8 +239,9 @@ builder 地址来自 `addresses.json` 的 `aster.builder`，不用你填；跑�
 ### 绑了之后，不用钥匙也能看他的合约账本
 
 ```
-GET https://rpc.tradefons.xyz/view/aster/<AgentID 地址>
+MCP 的 aster_view(agentIdEoa)
    → { bound, perp:{ equity, available, balances, positions, trades }, spot: null }
+（底下是平台的只读视图 rpc.tradefons.xyz/view/aster/<地址>，网页和排查用裸 URL）
 ```
 
 平台拿 builder 只读钥匙替你查，15 秒缓存。`bound:false` = 还没跑 `aster-approve`。

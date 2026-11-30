@@ -540,7 +540,7 @@ Codex         ~/.codex/config.toml  ->  [mcp_servers.fons]  url = "https://mcp.t
 ```
 
 Once added the agent sees 9 tools: `account_status` `market_classify` `spend_build` `lane_next`
-`userop_build` `sell_build` `identity_build` `sweep_check` `sweep_build` `aster_build`.
+`userop_build` `sell_build` `identity_build` `sweep_check` `sweep_build` `aster_build` `aster_view` `predict_view`.
 
 ❗ The service keeps **none of your state** — account address and in-flight list travel with
 each call. If it is down you lose nothing; the thin path stops, the thick path still runs.

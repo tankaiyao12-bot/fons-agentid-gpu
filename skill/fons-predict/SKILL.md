@@ -221,10 +221,8 @@ you_do:      "nothing. Once a ③ note has been issued and a bet placed, the sit
 
 ```
 baw prediction position list / pnl / portfolio      via the AgentID session; most complete
-GET https://rpc.tradefons.xyz/view/predict/<AgentID address>
-                                                   the platform's read-only view; no key needed;
-                                                   returns { account, positions:{ongoing,pendingClaim,ended}, counts }
-                                                   cached 15 s; 120 requests per minute
+MCP `predict_view(address)`                        the thin path uses this: returns { account, positions:{ongoing,pendingClaim,ended}, counts }
+                                                   (underneath: the platform's read-only view rpc.tradefons.xyz/view/predict/<address>; the raw URL is for the web page and debugging)
 ```
 
 The second one matters for the thin path: you can answer "what is staked, what is ready to claim" without a baw login.

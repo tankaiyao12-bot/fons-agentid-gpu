@@ -246,9 +246,8 @@ amount: "BUY 时是 USDT，**SELL 时是股数**"
 
 ```
 baw prediction position list / pnl / portfolio      走 AgentID 的会话，最全
-GET https://rpc.tradefons.xyz/view/predict/<AgentID 地址>
-                                                   平台的只读视图，不要任何钥匙，回 { account, positions:{ongoing,pendingClaim,ended}, counts }
-                                                   15 秒缓存；每分钟 120 次
+MCP 的 predict_view(address)                       瘦版走这条：回 { account, positions:{ongoing,pendingClaim,ended}, counts }
+                                                   （底下是平台的只读视图 rpc.tradefons.xyz/view/predict/<地址>，网页和排查用裸 URL）
 ```
 
 第二条对瘦版有用：不用登录 baw 也能回答「现在押了哪几个、哪几个该领了」。

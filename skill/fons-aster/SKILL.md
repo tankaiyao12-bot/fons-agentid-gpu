@@ -255,8 +255,9 @@ should then show the builder as bound.
 ### Once bound, their futures ledger is readable without any key
 
 ```
-GET https://rpc.tradefons.xyz/view/aster/<AgentID address>
+MCP `aster_view(agentIdEoa)`
    → { bound, perp:{ equity, available, balances, positions, trades }, spot: null }
+(underneath: the platform's read-only view rpc.tradefons.xyz/view/aster/<address>; the raw URL is for the web page and debugging)
 ```
 
 The platform queries with its builder read-only key for you; cached 15 s. `bound:false` means
