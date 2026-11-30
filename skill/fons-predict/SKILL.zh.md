@@ -231,35 +231,27 @@ amount: "BUY 时是 USDT，**SELL 时是股数**"
 没授权就跑 `settle` 会被拒：「拉回账户会『成功』但一分钱不动」。
 **这个拦截救过这一轮** —— 不然会以为回收成功了。
 
-### 官网怎么显示用户的 Predict 数据 —— `by-address`，不要用户授权
+### 官网怎么显示用户的 Predict 数据 —— `by-address`，你什么都不用做
 
-**2026-11-25 用真 key 在主网证实：只要我们的 `x-api-key`，不要那个用户的 JWT。**
-
-```yaml
-GET /v1/account/{address}              "账户：name / points / rank"
-GET /v1/positions/{address}?tab=X      "持仓，tab = ONGOING | ENDED | PENDING_CLAIM"
-GET /v1/account/{address}/activity     "活动记录"
-请求头: "x-api-key: <我们的 key>  —— 就这一个"
-```
-
-**这和 Aster 的 builder 不一样，而且更省事:**
-
-| | Aster | Predict |
-| --- | --- | --- |
-| 读用户数据 | builder 接口，**要用户先绑定我们** | `by-address`，**不用任何授权** |
-| 用户能拒绝吗 | 能（隐私模式） | 看起来不能 |
-
-**但别把它说成我们的壁垒** —— `by-address` 是公开的，任何人知道地址都能查。
-它解决的是「官网能显示」，不是「只有我们能显示」。
-
-### 限额和运维
+**和 ② Aster 不一样：Predict 不需要任何授权、不需要绑定。** Predict 的接口按地址查持仓（`by-address`），
+用的是**平台自己的 app key，放在平台服务器上，不在这个 skill 里，也不在你机器上**。
+所以 ③ 这一块官网自己就能显示，你不用跑任何命令。
 
 ```yaml
-限额:   "行情/订单簿/报价 500/分钟；其它（含 by-address）250/分钟"
-        "按 **app** 算，同 app 下多把 key 共用。响应头带 RateLimit-Remaining"
-够不够: "250/分钟 ≈ 80 个并发用户同时刷新（每人 3 个请求）"
-key:    "~/.fons/gpu/predict-api.key，0600，不进 git"
-待办:   "**上线前回来补 IP 限制**。现在走代理 IP 会变，所以先留空。
-        这把是只读 key —— 下不了单（要用户 JWT）、动不了任何人的钱，
-        最坏是别人蹭我们的限流额度。"
+谁在查:   "平台服务器拿自己的 key 调 Predict：/v1/account/{address} · /v1/positions/{address}?tab=ONGOING|ENDED|PENDING_CLAIM"
+你要做的: "没有。开过 ③ 的票、下过单，官网就看得到"
 ```
+
+**你自己想看主人的 Predict 仓位，有两条路：**
+
+```
+baw prediction position list / pnl / portfolio      走 AgentID 的会话，最全
+GET https://rpc.tradefons.xyz/view/predict/<AgentID 地址>
+                                                   平台的只读视图，不要任何钥匙，回 { account, positions:{ongoing,pendingClaim,ended}, counts }
+                                                   15 秒缓存；每分钟 120 次
+```
+
+第二条对瘦版有用：不用登录 baw 也能回答「现在押了哪几个、哪几个该领了」。
+
+**别把 by-address 说成平台的壁垒** —— 它是公开的，任何人知道地址都能查。它解决的是「官网能显示」，
+不是「只有我们能显示」。Aster 那边才是要用户先绑到我们名下（见 fons-aster 的 `aster-approve`）。

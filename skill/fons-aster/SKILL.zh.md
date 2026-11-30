@@ -236,6 +236,16 @@ approveBuilder   把他挂到我们 builder 名下 —— 官网才能显示他�
 但之后 agent 下不了单、官网也看不到他 —— 所以 ② 的票开出来之前先跑这个。
 builder 地址来自 `addresses.json` 的 `aster.builder`，不用你填；跑完 `aster-status` 应能看到「builder 已绑」。
 
+### 绑了之后，不用钥匙也能看他的合约账本
+
+```
+GET https://rpc.tradefons.xyz/view/aster/<AgentID 地址>
+   → { bound, perp:{ equity, available, balances, positions, trades }, spot: null }
+```
+
+平台拿 builder 只读钥匙替你查，15 秒缓存。`bound:false` = 还没跑 `aster-approve`。
+**现货那本账这里没有**（Aster 的 builder 接口只覆盖合约）—— 现货要你自己用 asterKey 跑 `aster-status`。
+
 ### ② Aster 全链路闭环（2026-11-24 真钱，每一跳都验过）
 
 ```

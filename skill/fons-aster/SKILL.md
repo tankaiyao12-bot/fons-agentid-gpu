@@ -252,6 +252,17 @@ agent cannot place orders afterwards and the site cannot see them — so run thi
 The builder address comes from `aster.builder` in `addresses.json`; nothing to fill in. `aster-status`
 should then show the builder as bound.
 
+### Once bound, their futures ledger is readable without any key
+
+```
+GET https://rpc.tradefons.xyz/view/aster/<AgentID address>
+   → { bound, perp:{ equity, available, balances, positions, trades }, spot: null }
+```
+
+The platform queries with its builder read-only key for you; cached 15 s. `bound:false` means
+`aster-approve` has not been run. **The spot ledger is not here** (Aster's builder API covers futures
+only) — for spot, run `aster-status` yourself with the asterKey.
+
 ### ② Aster is a closed loop (2026-11-24, real money, every hop verified)
 
 ```

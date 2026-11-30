@@ -206,36 +206,29 @@ Binance places and settles the orders. **Only `approve` costs the AgentID gas**
 Running `settle` without an allowance is rejected: the sweep "would succeed and move nothing".
 **That refusal saved this round** — otherwise it would have looked like a successful recovery.
 
-### Showing a user's Predict data on our site: `by-address`, no user consent needed
+### Showing a user's Predict data on our site: `by-address` — nothing for you to do
 
-**Verified on mainnet with a real key, 2026-11-25: our `x-api-key` alone is enough; the
-user's JWT is not needed.**
-
-```yaml
-GET /v1/account/{address}              "the account: name / points / rank"
-GET /v1/positions/{address}?tab=X      "positions; tab = ONGOING | ENDED | PENDING_CLAIM"
-GET /v1/account/{address}/activity     "activity history"
-header: "x-api-key: <our key> — that is all"
-```
-
-**Unlike Aster's builder, and simpler:**
-
-| | Aster | Predict |
-| --- | --- | --- |
-| reading user data | the builder API, **the user must bind to us first** | `by-address`, **no authorisation at all** |
-| can the user refuse | yes (privacy mode) | apparently not |
-
-**Do not sell this as a moat** — `by-address` is public: anyone with the address can read it.
-It solves "our site can show it", not "only our site can show it".
-
-### Limits and operations
+**Unlike ② Aster, Predict needs no consent and no binding.** Its API reads positions by address, using
+**the platform's own app key, which lives on the platform server — not in this skill, not on your machine.**
+So the site can show ③ on its own; you run nothing.
 
 ```yaml
-limits:  "market/orderbook/quote 500 a minute; everything else (incl. by-address) 250 a minute"
-         "counted per **app**; keys in one app share them. Responses carry RateLimit-Remaining"
-enough:  "250/min is roughly 80 users refreshing at once (3 requests each)"
-key:     "~/.fons/gpu/predict-api.key, 0600, never committed"
-todo:    "**add the IP restriction before launch**. Left empty for now because the proxy's
-         IP changes. This is a read-only key — it cannot place orders (that needs the user's
-         JWT) and cannot touch anyone's money; the worst case is someone burning our quota."
+who_queries: "the platform server with its own key: /v1/account/{address} · /v1/positions/{address}?tab=ONGOING|ENDED|PENDING_CLAIM"
+you_do:      "nothing. Once a ③ note has been issued and a bet placed, the site sees it"
 ```
+
+**If you yourself want the owner's Predict positions, two routes:**
+
+```
+baw prediction position list / pnl / portfolio      via the AgentID session; most complete
+GET https://rpc.tradefons.xyz/view/predict/<AgentID address>
+                                                   the platform's read-only view; no key needed;
+                                                   returns { account, positions:{ongoing,pendingClaim,ended}, counts }
+                                                   cached 15 s; 120 requests per minute
+```
+
+The second one matters for the thin path: you can answer "what is staked, what is ready to claim" without a baw login.
+
+**Do not call by-address a moat** — it is public; anyone who knows the address can query it. It solves
+"the site can show it", not "only we can show it". Aster is the one that needs the user bound to us first
+(see `aster-approve` in fons-aster).
