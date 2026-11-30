@@ -4,7 +4,9 @@
     "name": "BNB Chain",
     "chainId": 56,
     "explorer": "https://bscscan.com",
-    "rpc": "https://bsc-rpc.publicnode.com"
+    "rpc": "https://bsc-rpc.publicnode.com",
+    "logsRpc": "https://rpc.tradefons.xyz",
+    "logsRpcNote": "只读日志代理（getLogs / 回执 / 块号）→ 自有节点。公共节点对老区间 getLogs 静默返回空（2026-11-30 实测），票据列表和持仓必须走它。eth_call 这类现状读仍直接问 rpc。"
   },
   "contracts": {
     "entryPoint": {
