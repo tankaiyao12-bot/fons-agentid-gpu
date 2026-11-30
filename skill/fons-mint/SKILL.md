@@ -130,6 +130,9 @@ This is the one place where the iron rule bends, so it gets its own rules.
 1. `identity --note <id> --amount <n>` — the account pays the AgentID wallet. A normal UserOp down a normal lane.
 2. That lands. **The lane is released immediately**, even though the business is nowhere near done.
 3. **In the owner's AgentID agent dialog**: claim and mint. Both happen there and both are fast. **Do not send the owner to the Binance app for this.**
+   - **Projects that charge BNB or WBNB**: what arrived is USDT. In the dialog, first `baw market-order swap` just the needed part into BNB (or WBNB), then call mint.
+     That is an ordinary swap the AgentID pays gas for; the note does not change — once paid out, how the AgentID converts and spends is already the leg the note does not cover.
+     Size the swap to the mint price plus a little slippage, not the whole amount: leftover USDT can be swept back, BNB cannot.
 4. `settle --round <id>` once the owner says it is done.
 5. `sweep` pulls what came back into the account.
 

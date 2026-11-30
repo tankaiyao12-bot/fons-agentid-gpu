@@ -130,6 +130,9 @@ agentIdEoa:
 1. `identity --note <id> --amount <n>` —— 账户付给 AgentID 钱包。一笔普通的 UserOp,走一条普通车道。
 2. 它落地。**车道当场释放**,哪怕这桩生意离做完还远得很。
 3. **在主人那个 AgentID agent 的对话框里**:认领和 mint。**两件都在那儿完成,而且都挺快**。**不要把主人支去币安 App。**
+   - **项目收 BNB 或 WBNB 的**:拨过去的是 USDT,先在对话框里用 `baw market-order swap` 把需要的那部分换成 BNB(或 WBNB),再调 mint。
+     这是 AgentID 自己出 gas 的一笔普通 swap;票不用改,拨出去之后 AgentID 怎么换、怎么花,本来就在票管不到的那一段。
+     换多少按 mint 价加一点滑点算,别把整笔都换掉 —— 剩下的 USDT 回扫时才拉得回来,BNB 拉不回。
 4. 主人说做完了,跑 `settle --round <id>`。
 5. `sweep` 把回来的东西拉进账户。
 
