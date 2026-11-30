@@ -556,6 +556,21 @@ thick  `sell` with no note computes it, confirms on chain, and remembers it in l
 thin   call MCP `sell_note_find` first, keep the id, pass it as `note` to `sell_build`
 ```
 
+### Thin path: money comes home by itself — run a watch
+
+Thick sweeps automatically from its local state machine; thin has none, so it gets one
+resident loop that does nothing but sweep:
+
+```
+node scripts/thin.mjs watch            # every 30s: chase receipt → ask MCP if pullable → build·verify·sign·send
+node scripts/thin.mjs watch --once     # one tick
+node scripts/thin.mjs watch --dry      # stop before signing
+```
+
+It never spends notes (what to buy is your decision, not a timer's). All judgement lives in
+MCP; the machine holds only the key and one in-flight record. Use `--parked` for what other
+rounds still keep on the AgentID wallet — MCP does not store that.
+
 If there is none, the owner's next issue picks it up automatically — the web page appends
 it to that batch; no separate action. Convention: `standingSell` in `deploy/addresses.json`;
 encoding: `scripts/notes.mjs` (checked against the contract's `noteIdOf`).

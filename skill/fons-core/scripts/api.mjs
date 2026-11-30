@@ -38,6 +38,7 @@ export function config() {
     explorer: a.chain.explorer,
     rpc: E.FONS_GPU_RPC || a.chain.rpc,
     bundler: E.FONS_GPU_BUNDLER || a.contracts.bundler.url,
+    mcp: E.FONS_GPU_MCP || a.contracts.mcp?.url,          // 瘦版 watch 问它；厚版不用
     entryPoint: E.FONS_GPU_ENTRYPOINT || a.contracts.entryPoint.address,
     factory: E.FONS_GPU_FACTORY || a.contracts.factory.address,
     implementation: E.FONS_GPU_IMPL || a.contracts.implementation.address,

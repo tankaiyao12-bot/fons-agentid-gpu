@@ -554,6 +554,19 @@ Codex         ~/.codex/config.toml  →  [mcp_servers.fons]  url = "https://mcp.
 瘦版   先调 MCP 的 sell_note_find，拿到 id 自己记着，下次 sell_build 直接带上
 ```
 
+### 瘦版的「钱自动回家」：开一个 watch
+
+厚版靠本机阶段机自动回扫；瘦版没有阶段机，所以给它一个只管回扫的常驻：
+
+```
+node scripts/thin.mjs watch            # 每 30 秒一拍：追回执 → 问 MCP 能不能拉 → 能就拼·核·签·发
+node scripts/thin.mjs watch --once     # 只跑一拍
+node scripts/thin.mjs watch --dry      # 走到签之前停
+```
+
+它不碰花票（买什么是你的决策，不交给定时器）。判断全在 MCP，本机只有钥匙和一条在途记录。
+别的轮次还停在 AgentID 上的数用 `--parked`，MCP 不存这个。
+
 没有的话让主人下次开票 —— 网页会自动把它追加进那一批，主人不用单独操作。
 约定写在 `deploy/addresses.json` 的 `standingSell`，编码在 `scripts/notes.mjs`（和合约 noteIdOf 对过）。
 
