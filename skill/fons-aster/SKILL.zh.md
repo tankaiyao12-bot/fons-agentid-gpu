@@ -143,7 +143,8 @@ agentIdEoa:
 ```
 
 **票只管到入金口。** 钱进了 Aster 的账本就不在我们这边了，`sweep` 够不着 ——
-要先在网页上提回 EOA，才轮到我们。**这一段我们完全管不到，而且要用户手动。**
+要先 `aster-withdraw` 提回 AgentID 钱包，才轮到 `approve` + `sweep`。提现是 agent 自己跑的
+（asterKey 签 + AgentID 走 baw 签一次），不用主人去网页。**提现那一跳票据管不到，如实说。**
 
 ### 数据怎么回到官网 —— 只有 builder 一条路（2026-11-24 实测定死）
 

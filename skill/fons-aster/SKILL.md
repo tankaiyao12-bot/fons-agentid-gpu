@@ -147,8 +147,9 @@ how_money_comes_out: "REST: POST /fapi/v3/aster/user-withdraw (the `aster-withdr
 ```
 
 **The note only reaches the deposit gate.** Once the money is in Aster's ledger it is no longer on our
-side and `sweep` cannot reach it — it has to be withdrawn to the EOA on their website first.
-**That leg is entirely outside our control and needs the user to act.**
+side and `sweep` cannot reach it — it has to come back to the AgentID wallet via `aster-withdraw` first,
+then `approve` + `sweep`. The withdrawal is run by the agent itself (asterKey signs, AgentID signs once
+through baw); the owner does not go to the website. **The note does not cover that leg — say so plainly.**
 
 ### How the data gets back to our site — builder is the only route (measured 2026-11-24)
 
