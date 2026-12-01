@@ -248,6 +248,7 @@ agentIdEoa:
 
 ```
 主钱包 ──USDT──▶ 合约账户（可用 / 已承诺 / 票 全按 USDT）
+   └─BNB──网页「用 BNB 充」：主钱包一笔 Pancake swap BNB→USDT，收款人填合约账户──▲
                      │
   ① Pancake    票 USDT ──▶ Router 路径 USDT→WBNB→X ──▶ X 回到账户
                             一笔 swap 里的多跳，Pancake 自己经 WBNB 路由；卖回反向走
@@ -266,7 +267,9 @@ WBNB:        "是账户里的一个 ERC-20。网页在 ① 持仓里看得到（
 别的 ERC-20:  "链上在，网页不认（不在采购清单里，也不主动认）。owner withdraw(币地址) 提回；Pancake 有池的，agent 也能用常驻卖出票卖成 USDT，但网页不显示它，要 agent 自己知道"
 ```
 
-一句话给主人：**本金只认 USDT；BNB 当 gas；WBNB 要么卖成 USDT 要么提回。**
+**主钱包里只有 BNB 的人怎么充**（12-01 定，网页在做）：充值卡上选「用 BNB 充」，网页在**主钱包**里发一笔 Pancake `swapExactETHForTokens`，路径 BNB→USDT，收款人直接填合约账户。到账的是 USDT，gas 主钱包出。这一步签名的是 owner，agent / MCP / skill 都碰不到，也不该碰 —— 主钱包的钱不经 agent 的手。
+
+一句话给主人：**本金只认 USDT；BNB 当 gas；WBNB 要么卖成 USDT 要么提回；手里只有 BNB 就在充值那一步让网页换。**
 
 ## 花票 —— ① ② ③
 

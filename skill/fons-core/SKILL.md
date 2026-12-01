@@ -249,6 +249,7 @@ Account, notes, available, committed, totals: all in USDT. Other coins only appe
 
 ```
 owner wallet ──USDT──▶ account contract (available / committed / notes, all USDT)
+   └─BNB──web "deposit with BNB": one Pancake swap BNB→USDT from the owner wallet, recipient = the account──▲
                           │
   ① Pancake    note USDT ──▶ router path USDT→WBNB→X ──▶ X returns to the account
                               multi-hop inside one swap; Pancake routes through WBNB itself; selling back is the reverse
@@ -267,7 +268,9 @@ WBNB:          "an ERC-20 sitting in the account. The web shows it under ① hol
 other ERC-20:  "on-chain, but the web does not recognise it (not on the purchase list, never auto-discovered). The owner withdraw(token)s it back; if Pancake has a pool the agent can sell it with the standing sell note too, but the web will not show it — the agent has to know"
 ```
 
-One line for the owner: **capital is USDT only; BNB is gas; WBNB is either sold into USDT or withdrawn.**
+**Owners whose wallet holds only BNB** (decided 12-01, web in progress): the deposit card offers "deposit with BNB" — the web sends one Pancake `swapExactETHForTokens` **from the owner wallet**, path BNB→USDT, recipient = the account contract. USDT arrives; the owner wallet pays gas. The owner signs this; the agent, MCP and skill never touch it and must not — owner-wallet money never passes through the agent.
+
+One line for the owner: **capital is USDT only; BNB is gas; WBNB is either sold into USDT or withdrawn; if all you hold is BNB, let the web swap it at deposit time.**
 
 ## Spending a note — ① ② ③
 
