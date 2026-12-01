@@ -25,13 +25,14 @@ npx skills add tankaiyao12-bot/fons-agentid-gpu --skill fons-aster
 用的是 [`vercel-labs/skills`](https://github.com/vercel-labs/skills)。重复安装是幂等的
 —— 按名字覆盖，不是追加，所以先单装一个、回头再装全套也不会乱。
 
-## ❗ 这个仓库里的 skill 装得上，但跑不了
+## 装得上，也用得了；但搭不出自己的一套
 
-本仓库**不含 `scripts/`**，而 SKILL.md 里的命令（`node scripts/gpu.mjs …`）要它。
-这是有意的，不是漏传 —— 原因见仓库根 README。
+装完之后 agent 就能用：读 SKILL.md 里的规矩，执行走我们托管的 MCP（`mcp.tradefons.xyz`，无状态、不要 key）
+和 bundler，本机只有 `fons-core/scripts/thin.mjs` 这个瘦客户端和 agent 自己的钥匙。瘦客户端只做三件事：
+核、签、发。MCP 递过来的每一笔它都自己重算一遍，对不上就拒签。
 
-**想实际跑起来：** 照 SKILL.md 自己实现一套，或者联系我们。
-只想体验产品的话，直接用我们的官网。
+本仓库没有的是各市场的实现脚本、调度器和 bundler 的源码，所以你能用这套产品，但不能自己搭一套。
+店主那一侧的操作（开户、充值、开票、提款）在官网 https://tradefons.xyz 。
 
 ## ① Pancake 没有代码，这不是漏了
 
